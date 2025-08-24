@@ -1,0 +1,40 @@
+module PWM(
+    input wire clk,
+    input wire rst,
+    output wire pwm_out
+);
+
+reg [7:0] counter;
+reg [7:0] threshold;
+reg pwm_output;
+
+always @(posedge clk or posedge rst) begin
+    if (rst) begin
+        counter <= 8'd0;
+        pwm_output <= 1'b0;
+    end
+    else begin
+        if (counter < threshold) begin
+            pwm_output <= 1'b1;
+        end
+        else begin
+            pwm_output <= 1'b0;
+        end
+
+        if (counter == 8'd255) begin
+            if (threshold < 8'd255) begin
+                threshold <= threshold + 8'd1; // 逐渐增大占空比
+            end
+            else begin
+                threshold <= 8'd0; // 逐渐减小占空比
+            end
+        end
+
+        counter <= counter + 8'd1;
+    end
+end
+
+assign pwm_out = pwm_output;
+
+endmodule
+//PWM波占空比先逐渐增大再逐渐减小
